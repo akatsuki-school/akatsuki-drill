@@ -68,6 +68,9 @@ ul.wr li span:last-child{color:var(--sub);text-align:right;flex:1}
 .stats span{font-size:12px;color:var(--sub)}
 .stats .o b{color:var(--ok)}.stats .x b{color:var(--ng)}.stats .f b{color:var(--fix)}
 .xc{color:var(--ng);font-size:13px;margin-left:4px;white-space:nowrap}
+.tabs{display:flex;gap:8px;max-width:560px;margin:12px auto 0;padding:0 16px}.tabs button{flex:1;min-height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.tabs button.on{background:var(--sun);border-color:var(--sun);color:#1b1206}
+.ro{font-size:17px;line-height:1.5;margin:12px 0 4px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.rr{font-size:clamp(19px,5.4vw,24px);font-weight:700;line-height:1.5;margin:8px 0 6px}.bl{color:var(--sun);white-space:nowrap}
 .flt{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.flt button{min-height:40px;padding:6px 12px;border-radius:20px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.flt button.on{background:var(--sun);border-color:var(--sun);color:#1b1206;font-weight:800}
 .grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;margin:8px 0}
 .grid i{aspect-ratio:1;border-radius:2px;background:var(--line)}
@@ -90,11 +93,12 @@ footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 24px}
 </head>
 <body>
 <header>
-<h1>暁塾 英熟語200</h1>
-<p>高校入試によく出る熟語・4択トレーニング</p>
+<h1 id="htitle">暁塾 英熟語200</h1>
+<p id="hsub">高校入試によく出る熟語・4択トレーニング</p>
 <svg class="sun" viewBox="0 0 120 30" aria-hidden="true"><circle cx="60" cy="32" r="18" fill="#ffb066"/><g stroke="#ffd2a3" stroke-width="2" stroke-linecap="round"><line x1="60" y1="4" x2="60" y2="9"/><line x1="36" y1="12" x2="40" y2="16"/><line x1="84" y1="12" x2="80" y2="16"/><line x1="24" y1="26" x2="30" y2="27"/><line x1="96" y1="26" x2="90" y2="27"/></g></svg>
 </header>
-<main>
+<nav class="tabs" id="tabs"><button data-t="j" class="on">英熟語200</button><button data-t="r">書き換え</button></nav>
+<main id="jmain">
 <section id="setup" class="box">
 <div class="grp"><h2>なまえ</h2><input class="nm" id="nm" maxlength="12" autocomplete="off" placeholder="例：たろう"><p class="note">先生が結果を見るときに使います。</p></div>
 <div class="grp"><h2>出し方</h2><div class="opts" id="mode"></div></div>
@@ -2927,7 +2931,7 @@ $("ctext").textContent=code;show("code");scrollTo(0,0)}
 const FLT=[["x","間違えた熟語",[2,3]],["2","いま苦手",[2]],["3","克服した",[3]],["1","正解だけ",[1]],["0","まだ",[0]]];
 const fList=(st,vs,cn)=>{let ix=W.map((w,i)=>i).filter(i=>vs.includes(st[i]));if(cn&&vs.some(v=>v>=2))ix.sort((a,b)=>cn[b]-cn[a]||a-b);
 return ix.map(i=>{const h=li(W[i]);return cn&&st[i]>=2&&cn[i]?h.replace('</span><span>'+esc(W[i].j),' <b class="xc">×'+cn[i]+'回</b></span><span>'+esc(W[i].j)):h}).join("")||'<li><span></span><span class="note">なし</span><span></span></li>'};
-document.addEventListener("click",ev=>{const b=ev.target.closest(".flt button");if(!b)return;const box=b.closest(".fbox");const st=JSON.parse(box.dataset.st);const f=FLT.find(x=>x[0]===b.dataset.k);
+document.addEventListener("click",ev=>{const b=ev.target.closest(".fbox .flt button");if(!b)return;const box=b.closest(".fbox");const st=JSON.parse(box.dataset.st);const f=FLT.find(x=>x[0]===b.dataset.k);
 box.querySelectorAll(".flt button").forEach(x=>x.classList.toggle("on",x===b));box.querySelector("ul").innerHTML=fList(st,f[2],box.dataset.cn?JSON.parse(box.dataset.cn):null)});
 function report(r){const c=counts(r.st);
 const cats=Object.keys(CATN).map(k=>{const idx=W.map((w,i)=>w.c===k?i:-1).filter(i=>i>=0),cc=counts(idx.map(i=>r.st[i])),t=idx.length,pc=v=>(v/t*100).toFixed(1);
@@ -2949,9 +2953,235 @@ $("back").onclick=home;$("quit").onclick=home;$("cback").onclick=home;
 $("showcode").onclick=codeScreen;$("tocode").onclick=codeScreen;
 $("tgo").onclick=()=>teacher($("tin").value);
 $("tin").onkeydown=ev=>{if(ev.key==="Enter"){ev.preventDefault();teacher($("tin").value)}};
-document.addEventListener("keydown",ev=>{if($("quiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("ch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("next").click()}});
+document.addEventListener("keydown",ev=>{if($("jmain").classList.contains("hide")||$("quiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("ch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("next").click()}});
 const route=()=>{const h=location.hash;const m=h.match(/k=(J[12]\.[^&]*)/);if(m)teacher(m[1]);else if(/sensei/.test(h))teacher("");else if(!$("teacher").classList.contains("hide"))home()};
 route();addEventListener("hashchange",route);
+}
+</script>
+<main id="rmain" class="hide">
+<section id="rsetup" class="box">
+<div class="grp"><h2>なまえ</h2><input class="nm" id="rnm" maxlength="12" autocomplete="off" placeholder="例：たろう"><p class="note">英熟語200と同じ名前が入ります。</p></div>
+<div class="grp"><h2>はんい</h2><div class="opts" id="rrange"></div></div>
+<div class="grp"><h2>問題の数</h2><div class="opts" id="rcount"></div></div>
+<button class="big" id="rstart">スタート</button>
+<button class="big alt" id="rweak">苦手だけ解く（<span id="rwn">0</span>問）</button>
+<button class="big ghost" id="rshowcode">結果コードを出す（先生に見せる）</button>
+<p class="note">上の文と同じ意味になるように、下の文の（　）に入るものを選びます。間違えた問題は「苦手」に入り、2回続けて正解すると外れます。記録はこのスマホに残ります。</p>
+</section>
+
+<section id="rquiz" class="box hide">
+<div class="top"><span id="rpos"></span><span id="rsc"></span></div>
+<div class="bar"><i id="rpb"></i></div>
+<div class="qh" id="rqh"></div>
+<div class="ro" id="rqo"></div>
+<div class="rr" id="rqr"></div>
+<div class="ch" id="rch"></div>
+<div class="fb" id="rfb"></div>
+<button class="big alt hide" id="rnext">次へ</button>
+<button class="big ghost" id="rquit">やめて最初の画面にもどる</button>
+</section>
+
+<section id="rresult" class="box hide">
+<h2 style="text-align:center">結果</h2>
+<div class="score" id="rrs"></div>
+<p class="note" style="text-align:center" id="rrm"></p>
+<button class="big" id="rretry">間違えた問題だけもう一度</button>
+<button class="big alt" id="rtocode">結果コードを出す（先生に見せる）</button>
+<button class="big ghost" id="rback">最初の画面にもどる</button>
+<ul class="wr" id="rwl"></ul>
+</section>
+
+<section id="rcode" class="box hide">
+<h2 style="text-align:center" id="rcn"></h2>
+<p class="note" style="text-align:center" id="rcd"></p>
+<div class="qr" id="rqr2"></div>
+<p class="note" style="text-align:center">この画面をスクショして、塾で先生に見せてください（下までぜんぶ）。</p>
+<div id="rcrep"></div>
+<p class="code" id="rctext"></p>
+<button class="big ghost" id="rcback">最初の画面にもどる</button>
+</section>
+
+<section id="rteacher" class="box hide">
+<h2>先生用：書き換えの結果</h2>
+<div id="rtview"></div>
+</section>
+<footer>暁塾（大阪市鶴見区）</footer>
+</main>
+<script>
+{
+const RW=`A
+Tom can swim fast.|Tom (　) able to swim fast.|is|can|does|has|can ＝ be able to。主語が3人称単数で今のことなので is。
+You must clean your room.|You (　)(　) clean your room.|have to|has to|had to|must to|must ＝ have to。主語が you なので have to。
+Don't run in this room.|You (　)(　) run in this room.|must not|don't have|have not|not must|命令文の Don't ～ ＝ You must not ～（～してはいけない）。don't have to は「～しなくてよい」で意味が変わる。
+Let's go to the park.|(　)(　) go to the park?|Shall we|Shall I|Will you|Do we|Let's ～ ＝ Shall we ～?（いっしょに～しませんか）。Shall I は「（私が）～しましょうか」。
+Let's play tennis.|How (　)(　) tennis?|about playing|about play|about to play|for playing|Let's ～ ＝ How about ～ing?。about のあとは動詞の ing 形。
+Please open the window.|(　) you open the window?|Will|Shall|Do|Are|Please ～ ＝ Will you ～?（～してくれませんか）。
+Get up early, and you will catch the first train.|(　) you get up early, you will catch the first train.|If|Unless|Because|Though|命令文, and ～ ＝ If ～（もし～すれば）。
+Hurry up, or you'll be late.|(　) you don't hurry up, you'll be late.|If|Unless|Though|And|命令文, or ～ ＝ If you don't ～（～しないと）。
+I will visit Kyoto next week.|I am (　)(　) visit Kyoto next week.|going to|going for|will to|go to|will ＝ be going to。to のあとは動詞の原形。
+May I use your pen?|(　) I use your pen?|Can|Shall|Do|Must|May I ～? ＝ Can I ～?（～してもいいですか）。
+B
+Ken is taller than Mike.|Mike is (　) than Ken.|shorter|taller|tallest|more short|主語を入れかえると反対の意味の語になる。tall ⇔ short。
+My bag is not as big as yours.|Your bag is (　) than mine.|bigger|smaller|biggest|more big|not as ～ as ＝ 主語を入れかえて比較級。big の比較級は g を重ねて bigger。
+This bridge is older than that one.|That bridge is (　) than this one.|newer|older|oldest|more new|主語を入れかえると反対の意味。old ⇔ new。
+Mt. Fuji is the highest mountain in Japan.|Mt. Fuji is higher than (　)(　) mountain in Japan.|any other|all other|any others|other any|最上級 ＝ 比較級＋than any other＋単数名詞。
+Mt. Fuji is the highest mountain in Japan.|(　)(　) mountain in Japan is as high as Mt. Fuji.|No other|Any other|Not other|No another|最上級 ＝ No other ～ is as ＋原級＋ as …（…ほど～なものはほかにない）。
+I like summer better than winter.|I don't like winter (　) much (　) summer.|as / as|so / that|more / than|very / as|like A better than B ＝ don't like B as much as A。
+Tom is fifteen. Jim is fifteen, too.|Tom is (　)(　) age as Jim.|the same|same the|a same|as same|同じ年 ＝ the same age as ～。same にはいつも the がつく。
+This book is more interesting than that one.|That book is (　)(　) interesting as this one.|not as|as not|more than|less as|A is more ～ than B ＝ B is not as ～ as A。
+She runs the fastest in her class.|She runs (　) than any other student in her class.|faster|fastest|more fast|fast|最上級 ＝ 比較級＋than any other＋単数名詞。fast の比較級は faster。
+C
+Many people love this song.|This song is (　) by many people.|loved|love|loving|loves|受け身は be動詞＋過去分詞。love → loved。
+Who wrote this book?|Who was this book (　) by?|written|wrote|writing|write|受け身の疑問文。write の過去分詞は written。
+They speak English in Australia.|English (　) spoken in Australia.|is|are|was|does|受け身。English は単数で今のことなので is。
+This picture was taken by my father.|My father (　) this picture.|took|taken|takes|was taken|受け身をふつうの文に。過去の文なので took。
+I came to Osaka three years ago. I still live here.|I (　) lived in Osaka (　) three years.|have / for|have / since|had / for|am / for|過去から今まで続いている → 現在完了。「3年間」は for。
+It began to rain yesterday. It is still raining.|It has been raining (　) yesterday.|since|for|from|before|「きのうから」のように始まった時を言うときは since。from は使わない。
+This is my first visit to Kyoto.|I have (　) visited Kyoto before.|never|ever|already|yet|初めての訪問 ＝ 前に一度も訪れたことがない（have never ～ before）。
+My grandfather died five years ago.|My grandfather has been (　) for five years.|dead|died|death|dying|died（死んだ）は動作。続いている「死んでいる」状態は dead。
+I lost my key, and I don't have it now.|I (　)(　) my key.|have lost|am lost|was losing|have losing|なくして今もない ＝ 現在完了（完了・結果）have lost。
+Tom went to Canada, and he is not here now.|Tom (　)(　) to Canada.|has gone|has been|have gone|is going|行ってしまって今ここにいない ＝ has gone to。has been to は「行ったことがある」。
+What is this flower called in English?|What do you (　) this flower in English?|call|say|speak|tell|What is A called? ＝ What do you call A?（A を何と呼びますか）。
+D
+To play soccer is fun.|(　) soccer is fun.|Playing|Play|Played|Plays|主語になる不定詞（To ～）＝ 動名詞（～ing）。
+Playing the piano is difficult for me.|It is difficult for me (　) play the piano.|to|for|of|that|～ing is … ＝ It is … (for 人) to ～。
+He was so tired that he couldn't walk.|He was (　) tired (　) walk.|too / to|so / to|very / to|enough / to|so ～ that … can't ＝ too ～ to …（～すぎて…できない）。
+This box is too heavy for me to carry.|This box is (　) heavy (　) I can't carry it.|so / that|too / that|such / that|as / as|too ～ to … ＝ so ～ that … can't。
+She was so kind that she helped me.|She was kind (　)(　) help me.|enough to|too to|enough for|so to|so ～ that … can ＝ ～ enough to …。enough は形容詞のあとに置く。
+I don't know what I should do.|I don't know what (　) do.|to|should|for|I|what I should ～ ＝ what to ～（何を～すればよいか）。
+Can you tell me the way to the station?|Can you tell me how (　)(　) to the station?|to get|getting|for get|get|the way to ～ ＝ how to get to ～（～への行き方）。
+I have a lot of homework. I must do it today.|I have a lot of homework (　) do today.|to|for|doing|that|名詞のあとの to ～ で「～するべき」（不定詞の形容詞的用法）。
+I want something cold. I want to drink it.|I want something cold (　)(　).|to drink|drinking|for drink|drink to|something cold to drink（何か冷たい飲み物）。to drink が後ろから説明する。
+He went to the library. He studied there.|He went to the library (　) study.|to|for|by|at|「～するために」は to ＋動詞の原形（目的）。
+I'm glad that I can see you again.|I'm glad (　) see you again.|to|for|that|of|感情の理由「～してうれしい」は glad to ～。
+She said to me, "Please help me."|She asked me (　) help her.|to|for|that|and|"Please ～" と頼む ＝ ask 人 to ～。
+My mother said to me, "Study harder."|My mother told me (　) study harder.|to|that|for|in|命令文を伝える ＝ tell 人 to ～。
+He finished his homework. Then he watched TV.|He watched TV after (　) his homework.|finishing|finish|finished|to finish|前置詞（after）のあとの動詞は ing 形。
+She didn't say goodbye and left.|She left (　) saying goodbye.|without|with|not|no|without ～ing ＝ ～しないで。
+I like to read books.|I like (　) books.|reading|read|reads|to reading|like to ～ ＝ like ～ing。
+E
+Look at the boy who is running over there.|Look at the boy (　) over there.|running|runs|ran|to run|who is ～ing は ing 形だけで言える。the boy running over there。
+This is a car which was made in Japan.|This is a car (　) in Japan.|made|making|makes|to make|which was ＋過去分詞 は過去分詞だけで言える。a car made in Japan。
+I have a friend. She lives in Kobe.|I have a friend (　) lives in Kobe.|who|which|whose|what|人を説明して、あとに動詞が続く → 関係代名詞 who。
+This is the book. I bought it yesterday.|This is the book (　) I bought yesterday.|that|who|what|whose|物を説明して、あとに主語＋動詞が続く → that（which でもよい）。
+I know a girl. Her father is a doctor.|I know a girl (　) father is a doctor.|whose|who|which|her|her father のように「～の」をつなぐ → whose。
+Where does he live? I don't know.|I don't know where (　)(　).|he lives|does he live|he live|lives he|文の中に疑問文を入れる（間接疑問）ときは、疑問詞＋主語＋動詞の順。
+What time is it now? Do you know?|Do you know what time (　)(　) now?|it is|is it|it was|it be|間接疑問は 疑問詞＋主語＋動詞。what time it is。
+The man standing by the door is my uncle.|The man (　)(　) standing by the door is my uncle.|who is|which is|who are|whose is|ing 形の前に who is を補える。人なので who、the man は単数で is。
+F
+He swims well.|He is a good (　).|swimmer|swim|swimming|swims|動詞 well ＝ a good ＋人を表す名詞。swim → swimmer（m を重ねる）。
+She is a good cook.|She (　) very well.|cooks|cook|cooking|cooker|cook は「料理する人」。cooker は「調理器具」なので注意。
+There are seven days in a week.|A week (　) seven days.|has|is|have|are|There are ～ in A ＝ A has ～。A week は単数なので has。
+This is my bike.|This bike is (　).|mine|my|me|I|my bike ＝ mine（私のもの）。
+I was busy, so I couldn't go.|I couldn't go (　) I was busy.|because|so|but|if|～, so … ＝ … because ～。理由と結果の順が入れかわる。
+It rained a lot last month.|We (　) a lot of rain last month.|had|were|made|took|It rains a lot ＝ We have a lot of rain。過去なので had。
+My father gave me a watch.|My father gave a watch (　) me.|to|for|with|at|give 人 物 ＝ give 物 to 人。
+She made me a cake.|She made a cake (　) me.|for|to|with|of|make 人 物 ＝ make 物 for 人。make・buy・cook は for。
+He speaks English. He speaks French, too.|He speaks (　) English (　) French.|both / and|either / or|neither / nor|not / but|どちらも ＝ both A and B。
+How many students are there in your class?|How many students (　) your class have?|does|do|is|are|There are ～ in A ＝ A has ～。your class は単数なので does。
+My house is near the station.|My house is not (　) from the station.|far|near|long|away|near ＝ not far from ～（～から遠くない）。
+I am interested in history.|History is (　) to me.|interesting|interested|interest|interests|人が「興味がある」は interested、物が「おもしろい」は interesting。
+The news surprised me.|I was (　) at the news.|surprised|surprising|surprise|surprises|人が「驚く」は be surprised at ～。
+When I was ten, I lived in Nara.|I lived in Nara (　) the age of ten.|at|in|on|by|at the age of ～ ＝ ～歳のときに。`;
+const RCAT={A:"助動詞・命令文",B:"比較",C:"受け身・現在完了",D:"不定詞・動名詞・構文",E:"関係代名詞・分詞・間接疑問",F:"その他（名詞・前置詞など）"};
+const R=[];let cat="";
+for(const l of RW.split("\n")){if(!l.trim())continue;if(/^[A-F]$/.test(l)){cat=l;continue}const p=l.split("|");R.push({n:R.length+1,o:p[0],r:p[1],a:p[2],d:[p[3],p[4],p[5]],pt:p[6],c:cat})}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 答えを（　）に入れた文：「too / to」は前から順に入れる */
+const filled=q=>{const parts=q.a.includes(" / ")?q.a.split(" / "):(q.r.split("(　)").length-1>1?q.a.split(" "):[q.a]);let k=0;return esc(q.r).replace(/\(　\)/g,()=>`<b>${esc(parts[k++]??"")}</b>`)};
+const blank=s=>esc(s).replace(/\(　\)/g,'<span class="bl">（　　）</span>');
+const KEY="akatsuki-kakikae-v1",JKEY="akatsuki-jukugo200-v1";
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.seen)return v}catch(e){}return{seen:{},ever:{},weak:{},total:0,cnt:{}}};
+let D=load();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+/* 名前は英熟語200と共通 */
+const getName=()=>{try{return(JSON.parse(localStorage.getItem(JKEY)||"null")||{}).name||""}catch(e){return""}};
+const setName=v=>{try{const j=JSON.parse(localStorage.getItem(JKEY)||"null")||{name:"",seen:{},ever:{},weak:{},total:0,cnt:{}};j.name=v;localStorage.setItem(JKEY,JSON.stringify(j))}catch(e){}const jn=$("nm");if(jn)jn.value=v};
+const stOf=n=>D.weak[n]!==undefined?2:D.ever[n]?3:D.seen[n]?1:0;
+
+/* 結果コード：R1.<状態 2ビット>.<間違えた回数 4ビット>.<日付>.<解いた数>.<確認>.<名前> */
+const N=R.length,NB=Math.ceil(N/4);
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const ck=s=>{let h=11;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).padStart(2,"0")};
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+const fmtD=s=>`${+s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
+function makeCode(){const u=new Uint8Array(NB),ns=[];R.forEach((q,i)=>{const v=stOf(q.n);u[i>>2]|=v<<((i&3)*2);if(v>=2)ns.push(Math.max(1,Math.min(15,D.cnt[q.n]||1)))});
+const cu=new Uint8Array(Math.ceil(ns.length/2));ns.forEach((c,k)=>{cu[k>>1]|=c<<((k&1)*4)});
+const body=`${b64(u)}.${b64(cu)}.${ymd(new Date())}.${Math.min(D.total,99999)}`;return`R1.${body}.${ck(body)}.${encodeURIComponent(getName().slice(0,12))}`}
+function readCode(raw){const m=String(raw||"").match(/R1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.\d{8}\.\d+\.[0-9a-z]{2}\.[^\s#&]*/);if(!m)return{err:"結果コードが見つかりません。"};
+const p=m[0].split(".");const body=`${p[1]}.${p[2]}.${p[3]}.${p[4]}`;if(ck(body)!==p[5])return{err:"コードが合いません。写しまちがいがないか確かめてください。"};
+let u,cu;try{u=unb64(p[1]);cu=p[2]?unb64(p[2]):new Uint8Array(0)}catch(e){return{err:"コードが読めません。"}}if(u.length!==NB)return{err:"コードの長さが合いません。"};
+const st=R.map((q,i)=>(u[i>>2]>>((i&3)*2))&3),cnt=st.map(()=>0);let k=0;st.forEach((v,i)=>{if(v>=2){cnt[i]=(cu[k>>1]>>((k&1)*4))&15;k++}});
+let name="";try{name=decodeURIComponent(p.slice(6).join("."))}catch(e){}return{st,cnt,date:p[3],total:+p[4],name}}
+
+/* 画面の切りかえ（英熟語200 ⇔ 書き換え） */
+const tabs=$("tabs"),jm=$("jmain"),rm=$("rmain");
+const setTab=t=>{jm.classList.toggle("hide",t!=="j");rm.classList.toggle("hide",t!=="r");[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+$("htitle").textContent=t==="r"?"暁塾 英語の書き換え":"暁塾 英熟語200";$("hsub").textContent=t==="r"?`高校入試によく出る書き換え・4択トレーニング（${N}問）`:"高校入試によく出る熟語・4択トレーニング";
+try{localStorage.setItem("akatsuki-tab",t)}catch(e){}if(t==="r"){$("rnm").value=getName();home()}};
+tabs.onclick=ev=>{const b=ev.target.closest("button");if(b)setTab(b.dataset.t)};
+
+const st={range:"all",count:10};
+const RANGES=[["all",`全部 ${N}`],...Object.keys(RCAT).map(k=>[k,RCAT[k]])];
+const COUNTS=[[10,"10問"],[20,"20問"],[0,"全部"]];
+const opts=(id,list,key)=>{const el=$(id);el.innerHTML=list.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join("");const paint=()=>[...el.children].forEach(b=>b.classList.toggle("on",String(st[key])===b.dataset.v));el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;st[key]=key==="count"?+b.dataset.v:b.dataset.v;paint()};paint()};
+opts("rrange",RANGES,"range");opts("rcount",COUNTS,"count");
+$("rnm").oninput=()=>setName($("rnm").value.trim());
+const wn=()=>{const k=Object.keys(D.weak).length;$("rwn").textContent=k;$("rweak").disabled=!k};
+const pool=()=>st.range==="all"?R:R.filter(q=>q.c===st.range);
+const show=id=>["rsetup","rquiz","rresult","rcode","rteacher"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+let Q=[],qi=0,ok=0,wrong=[],lock=false,cur=[];
+function begin(list){if(!list.length)return;Q=list;qi=0;ok=0;wrong=[];show("rquiz");ask();scrollTo(0,0)}
+const pt=q=>`<div class="fx">${filled(q)}<small>${esc(q.pt)}</small></div>`;
+const li=(q,c)=>`<li><span>${q.n}</span><span>${esc(q.o)}<span class="lx">→ ${filled(q)}${c?` <b class="xc">×${c}回</b>`:""}</span></span><span>${esc(RCAT[q.c])}</span></li>`;
+function ask(){lock=false;const q=Q[qi];$("rpos").textContent=`${qi+1} / ${Q.length}`;$("rsc").textContent=`正解 ${ok}`;$("rpb").style.width=(qi/Q.length*100)+"%";
+$("rqh").textContent="上の文と同じ意味になるように、（　）に入るものは？";$("rqo").textContent=q.o;$("rqr").innerHTML=blank(q.r);
+cur=shuf([q.a,...q.d]);$("rch").innerHTML=cur.map((x,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${esc(x)}</span></button>`).join("");
+$("rfb").innerHTML="";$("rnext").classList.add("hide")}
+$("rch").onclick=ev=>{const b=ev.target.closest("button");if(!b||lock)return;lock=true;const q=Q[qi];const hit=cur[+b.dataset.i]===q.a;
+[...$("rch").children].forEach(x=>{if(cur[+x.dataset.i]===q.a)x.classList.add("ok")});
+D.seen[q.n]=1;D.total++;
+if(hit){ok++;const v=D.weak[q.n];if(v!==undefined){if(v>=1)delete D.weak[q.n];else D.weak[q.n]=v+1}$("rfb").innerHTML=`<span class="o">○ 正解！</span>`+pt(q)}
+else{b.classList.add("ng");D.weak[q.n]=0;D.ever[q.n]=1;D.cnt[q.n]=Math.min(15,(D.cnt[q.n]||0)+1);wrong.push(q);$("rfb").innerHTML=`<span class="x">× ざんねん</span>`+pt(q)}
+save();$("rsc").textContent=`正解 ${ok}`;$("rnext").textContent=qi+1<Q.length?"次へ":"結果を見る";$("rnext").classList.remove("hide");$("rnext").focus()};
+$("rnext").onclick=()=>{qi++;if(qi<Q.length)ask();else finish()};
+function finish(){show("rresult");const n=Q.length,p=Math.round(ok/n*100);
+$("rrs").innerHTML=`${ok}<small> / ${n}</small>`;$("rrm").textContent=p===100?"全問正解！この調子で次のはんいへ。":p>=80?`正答率 ${p}%。あと少し、間違えたものを見直そう。`:`正答率 ${p}%。間違えた問題をもう一度やってみよう。`;
+$("rretry").classList.toggle("hide",!wrong.length);$("rwl").innerHTML=wrong.map(q=>li(q)).join("");wn();scrollTo(0,0)}
+const counts=s=>{const c=[0,0,0,0];s.forEach(v=>c[v]++);return c};
+const FLT=[["x","間違えた問題",[2,3]],["2","いま苦手",[2]],["3","克服した",[3]],["1","正解だけ",[1]],["0","まだ",[0]]];
+const fList=(s,vs,cn)=>{const ix=R.map((q,i)=>i).filter(i=>vs.includes(s[i]));if(vs.some(v=>v>=2))ix.sort((a,b)=>cn[b]-cn[a]||a-b);
+return ix.map(i=>li(R[i],s[i]>=2?cn[i]:0)).join("")||'<li><span></span><span class="note">なし</span><span></span></li>'};
+function report(r){const c=counts(r.st);
+const cats=Object.keys(RCAT).map(k=>{const idx=R.map((q,i)=>q.c===k?i:-1).filter(i=>i>=0),cc=counts(idx.map(i=>r.st[i])),t=idx.length,pc=v=>(v/t*100).toFixed(1);
+return`<div class="r"><span>${RCAT[k]}（${t}問）</span><span>○${cc[1]}　×${cc[2]}　克服${cc[3]}　まだ${cc[0]}</span></div><div class="m"><i style="width:${pc(cc[1])}%;background:var(--ok)"></i><i style="width:${pc(cc[3])}%;background:var(--fix)"></i><i style="width:${pc(cc[2])}%;background:var(--ng)"></i></div>`}).join("");
+return`<div class="stats"><div class="o"><b>${c[1]}</b><span>正解</span></div><div class="x"><b>${c[2]}</b><span>苦手</span></div><div class="f"><b>${c[3]}</b><span>克服</span></div><div><b>${c[0]}</b><span>まだ</span></div></div>
+<div class="cat">${cats}</div>
+<h3>問題の一覧（ボタンで切りかえ）</h3><div class="rbox" data-st="${JSON.stringify(r.st)}" data-cn="${JSON.stringify(r.cnt)}"><div class="flt">${FLT.map((f,i)=>`<button type="button" data-k="${f[0]}"${i?"":' class="on"'}>${f[1]}（${f[2].reduce((a,v)=>a+c[v],0)}）</button>`).join("")}</div>
+<p class="note">「間違えた問題」＝一度でも間違えたもの（いま苦手＋克服した）。間違えた回数の多い順（15回まで）。</p><ul class="wr">${fList(r.st,[2,3],r.cnt)}</ul></div>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".rbox .flt button");if(!b)return;const box=b.closest(".rbox");const f=FLT.find(x=>x[0]===b.dataset.k);
+box.querySelectorAll(".flt button").forEach(x=>x.classList.toggle("on",x===b));box.querySelector("ul").innerHTML=fList(JSON.parse(box.dataset.st),f[2],JSON.parse(box.dataset.cn))});
+function codeScreen(){const nm=getName();if(!nm){show("rsetup");$("rnm").focus();$("rnm").placeholder="名前を入れてください";return}
+const code=makeCode();$("rcn").textContent=`${nm} さん　書き換え`;$("rcd").textContent=`${fmtD(ymd(new Date()))}　これまでに解いた数 ${D.total}問`;
+$("rcrep").innerHTML=report({st:R.map(q=>stOf(q.n)),cnt:R.map(q=>D.cnt[q.n]||0)});
+try{const qq=qrcode(0,"M");qq.addData("https://akatsuki-school.github.io/akatsuki-drill/jukugo.html#k="+code);qq.make();$("rqr2").innerHTML=qq.createSvgTag({cellSize:4,margin:16})}catch(e){$("rqr2").textContent="QRを作れませんでした。下の英数字を見せてください。"}
+$("rctext").textContent=code;show("rcode");scrollTo(0,0)}
+function teacher(raw){setTab("r");show("rteacher");scrollTo(0,0);const r=readCode(raw);if(r.err){$("rtview").innerHTML=`<p class="err">${esc(r.err)}</p>`;return}
+$("rtview").innerHTML=`<h2 style="font-size:20px">${esc(r.name||"（名前なし）")} さん</h2><p class="note">${fmtD(r.date)} 時点　これまでに解いた数 ${r.total}問</p>`+report(r)}
+$("rstart").onclick=()=>{const p=shuf(pool());begin(st.count?p.slice(0,st.count):p)};
+$("rweak").onclick=()=>{const p=shuf(R.filter(q=>D.weak[q.n]!==undefined));begin(st.count?p.slice(0,st.count):p)};
+$("rretry").onclick=()=>begin(shuf(wrong));
+function home(){wn();show("rsetup");scrollTo(0,0)}
+$("rback").onclick=home;$("rquit").onclick=home;$("rcback").onclick=home;
+$("rshowcode").onclick=codeScreen;$("rtocode").onclick=codeScreen;
+document.addEventListener("keydown",ev=>{if(rm.classList.contains("hide")||$("rquiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("rch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("rnext").click()}});
+/* 先生用：R1 のコードならこちらで開く。J のコードや #sensei は英熟語200の画面 */
+const route=()=>{const h=location.hash;const m=h.match(/k=(R1\.[^&]*)/);if(m){teacher(m[1]);return}if(/k=J|sensei/.test(h)){setTab("j");return}};
+let t0="j";try{t0=localStorage.getItem("akatsuki-tab")||"j"}catch(e){}
+if(/k=R1/.test(location.hash))route();else if(/k=J|sensei/.test(location.hash))setTab("j");else setTab(t0==="r"?"r":"j");
+addEventListener("hashchange",route);wn();
 }
 </script>
 </body>
