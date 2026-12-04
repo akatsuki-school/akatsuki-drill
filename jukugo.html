@@ -97,7 +97,7 @@ footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 24px}
 <p id="hsub">高校入試によく出る熟語・4択トレーニング</p>
 <svg class="sun" viewBox="0 0 120 30" aria-hidden="true"><circle cx="60" cy="32" r="18" fill="#ffb066"/><g stroke="#ffd2a3" stroke-width="2" stroke-linecap="round"><line x1="60" y1="4" x2="60" y2="9"/><line x1="36" y1="12" x2="40" y2="16"/><line x1="84" y1="12" x2="80" y2="16"/><line x1="24" y1="26" x2="30" y2="27"/><line x1="96" y1="26" x2="90" y2="27"/></g></svg>
 </header>
-<nav class="tabs" id="tabs"><button data-t="j" class="on">英熟語200</button><button data-t="r">書き換え</button></nav>
+<nav class="tabs" id="tabs"><button data-t="j" class="on">英熟語200</button><button data-t="r">書き換え</button><button data-t="g">文法</button></nav>
 <main id="jmain">
 <section id="setup" class="box">
 <div class="grp"><h2>なまえ</h2><input class="nm" id="nm" maxlength="12" autocomplete="off" placeholder="例：たろう"><p class="note">先生が結果を見るときに使います。</p></div>
@@ -3082,10 +3082,15 @@ How many students are there in your class?|How many students (　) your class ha
 My house is near the station.|My house is not (　) from the station.|far|near|long|away|near ＝ not far from ～（～から遠くない）。
 I am interested in history.|History is (　) to me.|interesting|interested|interest|interests|人が「興味がある」は interested、物が「おもしろい」は interesting。
 The news surprised me.|I was (　) at the news.|surprised|surprising|surprise|surprises|人が「驚く」は be surprised at ～。
-When I was ten, I lived in Nara.|I lived in Nara (　) the age of ten.|at|in|on|by|at the age of ～ ＝ ～歳のときに。`;
-const RCAT={A:"助動詞・命令文",B:"比較",C:"受け身・現在完了",D:"不定詞・動名詞・構文",E:"関係代名詞・分詞・間接疑問",F:"その他（名詞・前置詞など）"};
+When I was ten, I lived in Nara.|I lived in Nara (　) the age of ten.|at|in|on|by|at the age of ～ ＝ ～歳のときに。
+A
+Study hard, and you will pass the test.|If you (　) hard, you will pass the test.|study|studies|studied|don't study|命令文, and ～ ＝ If you ～, …（～すれば…）。主語が you なので study。
+If you run, you'll catch the bus.|(　), and you'll catch the bus.|Run|Running|To run|Ran|If you ～, … ＝ 命令文, and …。命令文は動詞の原形で始める。
+If you take this train, you will get to Kyoto at ten.|Take this train, (　) you will get to Kyoto at ten.|and|or|but|so|「そうすれば」は and。「さもないと」は or。
+If you don't leave now, you will miss the bus.|Leave now, (　) you will miss the bus.|or|and|but|so|If you don't ～ ＝ 命令文, or …（～しなさい、さもないと…）。`;
+const RCAT={"A": "助動詞・命令文", "B": "比較", "C": "受け身・現在完了", "D": "不定詞・動名詞・構文", "E": "関係代名詞・分詞・間接疑問", "F": "その他（名詞・前置詞など）"};
 const R=[];let cat="";
-for(const l of RW.split("\n")){if(!l.trim())continue;if(/^[A-F]$/.test(l)){cat=l;continue}const p=l.split("|");R.push({n:R.length+1,o:p[0],r:p[1],a:p[2],d:[p[3],p[4],p[5]],pt:p[6],c:cat})}
+for(const l of RW.split("\n")){if(!l.trim())continue;if(/^[A-Z]$/.test(l)){cat=l;continue}const p=l.split("|");R.push({n:R.length+1,o:p[0],r:p[1],a:p[2],d:[p[3],p[4],p[5]],pt:p[6],c:cat})}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3112,16 +3117,13 @@ const cu=new Uint8Array(Math.ceil(ns.length/2));ns.forEach((c,k)=>{cu[k>>1]|=c<<
 const body=`${b64(u)}.${b64(cu)}.${ymd(new Date())}.${Math.min(D.total,99999)}`;return`R1.${body}.${ck(body)}.${encodeURIComponent(getName().slice(0,12))}`}
 function readCode(raw){const m=String(raw||"").match(/R1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.\d{8}\.\d+\.[0-9a-z]{2}\.[^\s#&]*/);if(!m)return{err:"結果コードが見つかりません。"};
 const p=m[0].split(".");const body=`${p[1]}.${p[2]}.${p[3]}.${p[4]}`;if(ck(body)!==p[5])return{err:"コードが合いません。写しまちがいがないか確かめてください。"};
-let u,cu;try{u=unb64(p[1]);cu=p[2]?unb64(p[2]):new Uint8Array(0)}catch(e){return{err:"コードが読めません。"}}if(u.length!==NB)return{err:"コードの長さが合いません。"};
+let u,cu;try{u=unb64(p[1]);cu=p[2]?unb64(p[2]):new Uint8Array(0)}catch(e){return{err:"コードが読めません。"}}if(u.length>NB)return{err:"コードの長さが合いません。"};if(u.length<NB){const v=new Uint8Array(NB);v.set(u);u=v}
 const st=R.map((q,i)=>(u[i>>2]>>((i&3)*2))&3),cnt=st.map(()=>0);let k=0;st.forEach((v,i)=>{if(v>=2){cnt[i]=(cu[k>>1]>>((k&1)*4))&15;k++}});
 let name="";try{name=decodeURIComponent(p.slice(6).join("."))}catch(e){}return{st,cnt,date:p[3],total:+p[4],name}}
 
-/* 画面の切りかえ（英熟語200 ⇔ 書き換え） */
-const tabs=$("tabs"),jm=$("jmain"),rm=$("rmain");
-const setTab=t=>{jm.classList.toggle("hide",t!=="j");rm.classList.toggle("hide",t!=="r");[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));
-$("htitle").textContent=t==="r"?"暁塾 英語の書き換え":"暁塾 英熟語200";$("hsub").textContent=t==="r"?`高校入試によく出る書き換え・4択トレーニング（${N}問）`:"高校入試によく出る熟語・4択トレーニング";
-try{localStorage.setItem("akatsuki-tab",t)}catch(e){}if(t==="r"){$("rnm").value=getName();home()}};
-tabs.onclick=ev=>{const b=ev.target.closest("button");if(b)setTab(b.dataset.t)};
+
+const PM=$("rmain");PM.dataset.title="暁塾 英語の書き換え";PM.dataset.sub=`高校入試によく出る書き換え・4択トレーニング（${N}問）`;const setTab=t=>window.akTab(t);
+document.addEventListener("aktab",ev=>{if(ev.detail==="r"){$("rnm").value=getName();home()}});
 
 const st={range:"all",count:10};
 const RANGES=[["all",`全部 ${N}`],...Object.keys(RCAT).map(k=>[k,RCAT[k]])];
@@ -3176,13 +3178,175 @@ $("rretry").onclick=()=>begin(shuf(wrong));
 function home(){wn();show("rsetup");scrollTo(0,0)}
 $("rback").onclick=home;$("rquit").onclick=home;$("rcback").onclick=home;
 $("rshowcode").onclick=codeScreen;$("rtocode").onclick=codeScreen;
-document.addEventListener("keydown",ev=>{if(rm.classList.contains("hide")||$("rquiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("rch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("rnext").click()}});
+document.addEventListener("keydown",ev=>{if(PM.classList.contains("hide")||$("rquiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("rch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("rnext").click()}});
 /* 先生用：R1 のコードならこちらで開く。J のコードや #sensei は英熟語200の画面 */
-const route=()=>{const h=location.hash;const m=h.match(/k=(R1\.[^&]*)/);if(m){teacher(m[1]);return}if(/k=J|sensei/.test(h)){setTab("j");return}};
-let t0="j";try{t0=localStorage.getItem("akatsuki-tab")||"j"}catch(e){}
-if(/k=R1/.test(location.hash))route();else if(/k=J|sensei/.test(location.hash))setTab("j");else setTab(t0==="r"?"r":"j");
-addEventListener("hashchange",route);wn();
+window.akRoutes=window.akRoutes||{};window.akRoutes["R1"]=teacher;
+wn();
 }
+</script>
+<main id="gmain" class="hide">
+<section id="gsetup" class="box">
+<div class="grp"><h2>なまえ</h2><input class="nm" id="gnm" maxlength="12" autocomplete="off" placeholder="例：たろう"><p class="note">英熟語200と同じ名前が入ります。</p></div>
+<div class="grp"><h2>はんい</h2><div class="opts" id="grange"></div></div>
+<div class="grp"><h2>問題の数</h2><div class="opts" id="gcount"></div></div>
+<button class="big" id="gstart">スタート</button>
+<button class="big alt" id="gweak">苦手だけ解く（<span id="gwn">0</span>問）</button>
+<button class="big ghost" id="gshowcode">結果コードを出す（先生に見せる）</button>
+<p class="note">日本語の意味に合うように、英文の（　）に入るものを選びます。間違えた問題は「苦手」に入り、2回続けて正解すると外れます。記録はこのスマホに残ります。</p>
+</section>
+
+<section id="gquiz" class="box hide">
+<div class="top"><span id="gpos"></span><span id="gsc"></span></div>
+<div class="bar"><i id="gpb"></i></div>
+<div class="qh" id="gqh"></div>
+<div class="ro" id="gqo"></div>
+<div class="rr" id="gqr"></div>
+<div class="ch" id="gch"></div>
+<div class="fb" id="gfb"></div>
+<button class="big alt hide" id="gnext">次へ</button>
+<button class="big ghost" id="gquit">やめて最初の画面にもどる</button>
+</section>
+
+<section id="gresult" class="box hide">
+<h2 style="text-align:center">結果</h2>
+<div class="score" id="grs"></div>
+<p class="note" style="text-align:center" id="grm"></p>
+<button class="big" id="gretry">間違えた問題だけもう一度</button>
+<button class="big alt" id="gtocode">結果コードを出す（先生に見せる）</button>
+<button class="big ghost" id="gback">最初の画面にもどる</button>
+<ul class="wr" id="gwl"></ul>
+</section>
+
+<section id="gcode" class="box hide">
+<h2 style="text-align:center" id="gcn"></h2>
+<p class="note" style="text-align:center" id="gcd"></p>
+<div class="qr" id="gqr2"></div>
+<p class="note" style="text-align:center">この画面をスクショして、塾で先生に見せてください（下までぜんぶ）。</p>
+<div id="gcrep"></div>
+<p class="code" id="gctext"></p>
+<button class="big ghost" id="gcback">最初の画面にもどる</button>
+</section>
+
+<section id="gteacher" class="box hide">
+<h2>先生用：文法の結果</h2>
+<div id="gtview"></div>
+</section>
+<footer>暁塾（大阪市鶴見区）</footer>
+</main>
+<script>
+{
+const RW=`A
+私は5時までここにいます。|I'll stay here (　) five.|until|by|for|in|ここにいることが5時まで「ずっと」続く → until。
+5時までに家に帰りなさい。|Come home (　) five.|by|until|for|at|帰るのは1回だけ。5時より前ならいつでもよい「までに」→ by。
+宿題を明日までに終わらせなさい。|Finish your homework (　) tomorrow.|by|until|for|in|しめきりの「までに」→ by。
+金曜日までにこの本を返してね。|Return this book (　) Friday.|by|until|for|at|返すのは1回だけ。しめきりの「までに」→ by。`;
+const RCAT={"A": "until・till と by（まで・までに）"};
+const R=[];let cat="";
+for(const l of RW.split("\n")){if(!l.trim())continue;if(/^[A-Z]$/.test(l)){cat=l;continue}const p=l.split("|");R.push({n:R.length+1,o:p[0],r:p[1],a:p[2],d:[p[3],p[4],p[5]],pt:p[6],c:cat})}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* 答えを（　）に入れた文：「too / to」は前から順に入れる */
+const filled=q=>{const parts=q.a.includes(" / ")?q.a.split(" / "):(q.r.split("(　)").length-1>1?q.a.split(" "):[q.a]);let k=0;return esc(q.r).replace(/\(　\)/g,()=>`<b>${esc(parts[k++]??"")}</b>`)};
+const blank=s=>esc(s).replace(/\(　\)/g,'<span class="bl">（　　）</span>');
+const KEY="akatsuki-bunpo-v1",JKEY="akatsuki-jukugo200-v1";
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.seen)return v}catch(e){}return{seen:{},ever:{},weak:{},total:0,cnt:{}}};
+let D=load();const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+/* 名前は英熟語200と共通 */
+const getName=()=>{try{return(JSON.parse(localStorage.getItem(JKEY)||"null")||{}).name||""}catch(e){return""}};
+const setName=v=>{try{const j=JSON.parse(localStorage.getItem(JKEY)||"null")||{name:"",seen:{},ever:{},weak:{},total:0,cnt:{}};j.name=v;localStorage.setItem(JKEY,JSON.stringify(j))}catch(e){}const jn=$("nm");if(jn)jn.value=v};
+const stOf=n=>D.weak[n]!==undefined?2:D.ever[n]?3:D.seen[n]?1:0;
+
+/* 結果コード：G1.<状態 2ビット>.<間違えた回数 4ビット>.<日付>.<解いた数>.<確認>.<名前> */
+const N=R.length,NB=Math.ceil(N/4);
+const b64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const unb64=s=>Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+const ck=s=>{let h=11;for(const c of s)h=(h*31+c.charCodeAt(0))%1296;return h.toString(36).padStart(2,"0")};
+const ymd=d=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+const fmtD=s=>`${+s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
+function makeCode(){const u=new Uint8Array(NB),ns=[];R.forEach((q,i)=>{const v=stOf(q.n);u[i>>2]|=v<<((i&3)*2);if(v>=2)ns.push(Math.max(1,Math.min(15,D.cnt[q.n]||1)))});
+const cu=new Uint8Array(Math.ceil(ns.length/2));ns.forEach((c,k)=>{cu[k>>1]|=c<<((k&1)*4)});
+const body=`${b64(u)}.${b64(cu)}.${ymd(new Date())}.${Math.min(D.total,99999)}`;return`G1.${body}.${ck(body)}.${encodeURIComponent(getName().slice(0,12))}`}
+function readCode(raw){const m=String(raw||"").match(/G1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*\.\d{8}\.\d+\.[0-9a-z]{2}\.[^\s#&]*/);if(!m)return{err:"結果コードが見つかりません。"};
+const p=m[0].split(".");const body=`${p[1]}.${p[2]}.${p[3]}.${p[4]}`;if(ck(body)!==p[5])return{err:"コードが合いません。写しまちがいがないか確かめてください。"};
+let u,cu;try{u=unb64(p[1]);cu=p[2]?unb64(p[2]):new Uint8Array(0)}catch(e){return{err:"コードが読めません。"}}if(u.length>NB)return{err:"コードの長さが合いません。"};if(u.length<NB){const v=new Uint8Array(NB);v.set(u);u=v}
+const st=R.map((q,i)=>(u[i>>2]>>((i&3)*2))&3),cnt=st.map(()=>0);let k=0;st.forEach((v,i)=>{if(v>=2){cnt[i]=(cu[k>>1]>>((k&1)*4))&15;k++}});
+let name="";try{name=decodeURIComponent(p.slice(6).join("."))}catch(e){}return{st,cnt,date:p[3],total:+p[4],name}}
+
+
+const PM=$("gmain");PM.dataset.title="暁塾 英文法";PM.dataset.sub=`高校入試の英文法・4択トレーニング（${N}問）`;const setTab=t=>window.akTab(t);
+document.addEventListener("aktab",ev=>{if(ev.detail==="g"){$("gnm").value=getName();home()}});
+
+const st={range:"all",count:10};
+const RANGES=[["all",`全部 ${N}`],...Object.keys(RCAT).map(k=>[k,RCAT[k]])];
+const COUNTS=[[10,"10問"],[20,"20問"],[0,"全部"]];
+const opts=(id,list,key)=>{const el=$(id);el.innerHTML=list.map(([v,t])=>`<button data-v="${v}">${t}</button>`).join("");const paint=()=>[...el.children].forEach(b=>b.classList.toggle("on",String(st[key])===b.dataset.v));el.onclick=ev=>{const b=ev.target.closest("button");if(!b)return;st[key]=key==="count"?+b.dataset.v:b.dataset.v;paint()};paint()};
+opts("grange",RANGES,"range");opts("gcount",COUNTS,"count");
+$("gnm").oninput=()=>setName($("gnm").value.trim());
+const wn=()=>{const k=Object.keys(D.weak).length;$("gwn").textContent=k;$("gweak").disabled=!k};
+const pool=()=>st.range==="all"?R:R.filter(q=>q.c===st.range);
+const show=id=>["gsetup","gquiz","gresult","gcode","gteacher"].forEach(s=>$(s).classList.toggle("hide",s!==id));
+let Q=[],qi=0,ok=0,wrong=[],lock=false,cur=[];
+function begin(list){if(!list.length)return;Q=list;qi=0;ok=0;wrong=[];show("gquiz");ask();scrollTo(0,0)}
+const pt=q=>`<div class="fx">${filled(q)}<small>${esc(q.pt)}</small></div>`;
+const li=(q,c)=>`<li><span>${q.n}</span><span>${esc(q.o)}<span class="lx">→ ${filled(q)}${c?` <b class="xc">×${c}回</b>`:""}</span></span><span>${esc(RCAT[q.c])}</span></li>`;
+function ask(){lock=false;const q=Q[qi];$("gpos").textContent=`${qi+1} / ${Q.length}`;$("gsc").textContent=`正解 ${ok}`;$("gpb").style.width=(qi/Q.length*100)+"%";
+$("gqh").textContent="日本語の意味に合うように、（　）に入るものは？";$("gqo").textContent=q.o;$("gqr").innerHTML=blank(q.r);
+cur=shuf([q.a,...q.d]);$("gch").innerHTML=cur.map((x,i)=>`<button data-i="${i}"><b>${i+1}</b><span>${esc(x)}</span></button>`).join("");
+$("gfb").innerHTML="";$("gnext").classList.add("hide")}
+$("gch").onclick=ev=>{const b=ev.target.closest("button");if(!b||lock)return;lock=true;const q=Q[qi];const hit=cur[+b.dataset.i]===q.a;
+[...$("gch").children].forEach(x=>{if(cur[+x.dataset.i]===q.a)x.classList.add("ok")});
+D.seen[q.n]=1;D.total++;
+if(hit){ok++;const v=D.weak[q.n];if(v!==undefined){if(v>=1)delete D.weak[q.n];else D.weak[q.n]=v+1}$("gfb").innerHTML=`<span class="o">○ 正解！</span>`+pt(q)}
+else{b.classList.add("ng");D.weak[q.n]=0;D.ever[q.n]=1;D.cnt[q.n]=Math.min(15,(D.cnt[q.n]||0)+1);wrong.push(q);$("gfb").innerHTML=`<span class="x">× ざんねん</span>`+pt(q)}
+save();$("gsc").textContent=`正解 ${ok}`;$("gnext").textContent=qi+1<Q.length?"次へ":"結果を見る";$("gnext").classList.remove("hide");$("gnext").focus()};
+$("gnext").onclick=()=>{qi++;if(qi<Q.length)ask();else finish()};
+function finish(){show("gresult");const n=Q.length,p=Math.round(ok/n*100);
+$("grs").innerHTML=`${ok}<small> / ${n}</small>`;$("grm").textContent=p===100?"全問正解！この調子で次のはんいへ。":p>=80?`正答率 ${p}%。あと少し、間違えたものを見直そう。`:`正答率 ${p}%。間違えた問題をもう一度やってみよう。`;
+$("gretry").classList.toggle("hide",!wrong.length);$("gwl").innerHTML=wrong.map(q=>li(q)).join("");wn();scrollTo(0,0)}
+const counts=s=>{const c=[0,0,0,0];s.forEach(v=>c[v]++);return c};
+const FLT=[["x","間違えた問題",[2,3]],["2","いま苦手",[2]],["3","克服した",[3]],["1","正解だけ",[1]],["0","まだ",[0]]];
+const fList=(s,vs,cn)=>{const ix=R.map((q,i)=>i).filter(i=>vs.includes(s[i]));if(vs.some(v=>v>=2))ix.sort((a,b)=>cn[b]-cn[a]||a-b);
+return ix.map(i=>li(R[i],s[i]>=2?cn[i]:0)).join("")||'<li><span></span><span class="note">なし</span><span></span></li>'};
+function report(r){const c=counts(r.st);
+const cats=Object.keys(RCAT).map(k=>{const idx=R.map((q,i)=>q.c===k?i:-1).filter(i=>i>=0),cc=counts(idx.map(i=>r.st[i])),t=idx.length,pc=v=>(v/t*100).toFixed(1);
+return`<div class="r"><span>${RCAT[k]}（${t}問）</span><span>○${cc[1]}　×${cc[2]}　克服${cc[3]}　まだ${cc[0]}</span></div><div class="m"><i style="width:${pc(cc[1])}%;background:var(--ok)"></i><i style="width:${pc(cc[3])}%;background:var(--fix)"></i><i style="width:${pc(cc[2])}%;background:var(--ng)"></i></div>`}).join("");
+return`<div class="stats"><div class="o"><b>${c[1]}</b><span>正解</span></div><div class="x"><b>${c[2]}</b><span>苦手</span></div><div class="f"><b>${c[3]}</b><span>克服</span></div><div><b>${c[0]}</b><span>まだ</span></div></div>
+<div class="cat">${cats}</div>
+<h3>問題の一覧（ボタンで切りかえ）</h3><div class="gbox" data-st="${JSON.stringify(r.st)}" data-cn="${JSON.stringify(r.cnt)}"><div class="flt">${FLT.map((f,i)=>`<button type="button" data-k="${f[0]}"${i?"":' class="on"'}>${f[1]}（${f[2].reduce((a,v)=>a+c[v],0)}）</button>`).join("")}</div>
+<p class="note">「間違えた問題」＝一度でも間違えたもの（いま苦手＋克服した）。間違えた回数の多い順（15回まで）。</p><ul class="wr">${fList(r.st,[2,3],r.cnt)}</ul></div>`}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".gbox .flt button");if(!b)return;const box=b.closest(".gbox");const f=FLT.find(x=>x[0]===b.dataset.k);
+box.querySelectorAll(".flt button").forEach(x=>x.classList.toggle("on",x===b));box.querySelector("ul").innerHTML=fList(JSON.parse(box.dataset.st),f[2],JSON.parse(box.dataset.cn))});
+function codeScreen(){const nm=getName();if(!nm){show("gsetup");$("gnm").focus();$("gnm").placeholder="名前を入れてください";return}
+const code=makeCode();$("gcn").textContent=`${nm} さん　文法`;$("gcd").textContent=`${fmtD(ymd(new Date()))}　これまでに解いた数 ${D.total}問`;
+$("gcrep").innerHTML=report({st:R.map(q=>stOf(q.n)),cnt:R.map(q=>D.cnt[q.n]||0)});
+try{const qq=qrcode(0,"M");qq.addData("https://akatsuki-school.github.io/akatsuki-drill/jukugo.html#k="+code);qq.make();$("gqr2").innerHTML=qq.createSvgTag({cellSize:4,margin:16})}catch(e){$("gqr2").textContent="QRを作れませんでした。下の英数字を見せてください。"}
+$("gctext").textContent=code;show("gcode");scrollTo(0,0)}
+function teacher(raw){setTab("g");show("gteacher");scrollTo(0,0);const r=readCode(raw);if(r.err){$("gtview").innerHTML=`<p class="err">${esc(r.err)}</p>`;return}
+$("gtview").innerHTML=`<h2 style="font-size:20px">${esc(r.name||"（名前なし）")} さん</h2><p class="note">${fmtD(r.date)} 時点　これまでに解いた数 ${r.total}問</p>`+report(r)}
+$("gstart").onclick=()=>{const p=shuf(pool());begin(st.count?p.slice(0,st.count):p)};
+$("gweak").onclick=()=>{const p=shuf(R.filter(q=>D.weak[q.n]!==undefined));begin(st.count?p.slice(0,st.count):p)};
+$("gretry").onclick=()=>begin(shuf(wrong));
+function home(){wn();show("gsetup");scrollTo(0,0)}
+$("gback").onclick=home;$("gquit").onclick=home;$("gcback").onclick=home;
+$("gshowcode").onclick=codeScreen;$("gtocode").onclick=codeScreen;
+document.addEventListener("keydown",ev=>{if(PM.classList.contains("hide")||$("gquiz").classList.contains("hide"))return;const k=+ev.key;if(k>=1&&k<=4&&!lock){$("gch").children[k-1]?.click()}else if(ev.key==="Enter"&&lock){$("gnext").click()}});
+/* 先生用：R1 のコードならこちらで開く。J のコードや #sensei は英熟語200の画面 */
+window.akRoutes=window.akRoutes||{};window.akRoutes["G1"]=teacher;
+wn();
+}
+</script>
+<script>
+{const tabs=document.getElementById("tabs"),ids={j:"jmain",r:"rmain",g:"gmain"},J=["暁塾 英熟語200","高校入試によく出る熟語・4択トレーニング"];
+window.akTab=t=>{if(!ids[t])t="j";for(const k in ids){const el=document.getElementById(ids[k]);if(el)el.classList.toggle("hide",k!==t)}
+[...tabs.children].forEach(b=>b.classList.toggle("on",b.dataset.t===t));const m=document.getElementById(ids[t]);
+document.getElementById("htitle").textContent=t==="j"?J[0]:m.dataset.title;document.getElementById("hsub").textContent=t==="j"?J[1]:m.dataset.sub;
+try{localStorage.setItem("akatsuki-tab",t)}catch(e){}document.dispatchEvent(new CustomEvent("aktab",{detail:t}))};
+tabs.onclick=ev=>{const b=ev.target.closest("button");if(b)window.akTab(b.dataset.t)};
+/* 先生用：R1（書き換え）・G1（文法）のコードはそれぞれの画面で開く。J のコードや #sensei は英熟語200 */
+const go=()=>{const h=location.hash;const m=h.match(/k=([A-Z]1)\.([^&]*)/);if(m&&window.akRoutes&&window.akRoutes[m[1]]){window.akRoutes[m[1]](m[1]+"."+m[2]);return true}if(/k=J|sensei/.test(h)){window.akTab("j");return true}return false};
+let t0="j";try{t0=localStorage.getItem("akatsuki-tab")||"j"}catch(e){}
+if(!go())window.akTab(t0);addEventListener("hashchange",go);}
 </script>
 </body>
 </html>
