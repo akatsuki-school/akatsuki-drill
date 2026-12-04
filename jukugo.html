@@ -3400,7 +3400,7 @@ document.getElementById("htitle").textContent=t==="j"?J[0]:m.dataset.title;docum
 try{localStorage.setItem("akatsuki-tab",t)}catch(e){}document.dispatchEvent(new CustomEvent("aktab",{detail:t}))};
 tabs.onclick=ev=>{const b=ev.target.closest("button");if(b)window.akTab(b.dataset.t)};
 /* 先生用：R1（書き換え）・G1（文法）のコードはそれぞれの画面で開く。J のコードや #sensei は英熟語200 */
-const go=()=>{const h=location.hash;const m=h.match(/k=([A-Z]1)\.([^&]*)/);if(m&&window.akRoutes&&window.akRoutes[m[1]]){window.akRoutes[m[1]](m[1]+"."+m[2]);return true}if(/k=J|sensei/.test(h)){window.akTab("j");return true}return false};
+const go=()=>{const h=location.hash;const m=h.match(/k=([A-Z]1)\.([^&]*)/);if(m&&window.akRoutes&&window.akRoutes[m[1]]){window.akRoutes[m[1]](m[1]+"."+m[2]);return true}if(/k=J|sensei/.test(h)){window.akTab("j");return true}const t=(h.match(/^#(jukugo|kakikae|bunpo)$/)||[])[1];if(t){window.akTab({jukugo:"j",kakikae:"r",bunpo:"g"}[t]);return true}return false};
 let t0="j";try{t0=localStorage.getItem("akatsuki-tab")||"j"}catch(e){}
 if(!go())window.akTab(t0);addEventListener("hashchange",go);}
 </script>
