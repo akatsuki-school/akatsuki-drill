@@ -76,7 +76,7 @@ ul.wr li span:last-child{color:var(--sub);text-align:right;flex:1}
 .cat .r{display:flex;justify-content:space-between;gap:8px}
 .cat .m{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;margin:2px 0 8px}
 .cat .m i{display:block;height:100%}
-.qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:10px;margin:10px auto;max-width:280px}
+.qr{display:grid;place-items:center;background:#fff;border-radius:14px;padding:12px;margin:10px auto;max-width:330px}
 .qr svg{width:100%;height:auto}
 .code{font-size:12px;word-break:break-all;color:var(--sub);text-align:center}
 h3{font-size:15px;margin:16px 0 0}
@@ -140,7 +140,7 @@ footer{text-align:center;font-size:12px;color:var(--sub);padding:8px 0 24px}
 <h2>先生用：結果を見る</h2>
 <div id="tview"></div>
 <h3>ほかの生徒の結果を見る</h3>
-<p class="note">生徒の結果画面の英数字（QRの下）か、QRをカメラで読んだ文字をここに貼ります。</p>
+<p class="note">生徒のQRをスマホのカメラで読むと、この画面が開きます。読めないときは、QRの下の英数字をここに貼ります。</p>
 <textarea id="tin" rows="3" placeholder="例：J1.AbC…"></textarea>
 <button class="big alt" id="tgo">表示する</button>
 </section>
@@ -2915,7 +2915,7 @@ const fmtD=s=>`${+s.slice(0,4)}/${+s.slice(4,6)}/${+s.slice(6)}`;
 function codeScreen(){if(!D.name){show("setup");$("nm").focus();$("nm").placeholder="名前を入れてください";return}
 const code=makeCode(),s=W.map(w=>stOf(w.n));
 $("cn").textContent=`${D.name} さん　英熟語200`;$("cd").textContent=`${fmtD(ymd(new Date()))}　これまでに解いた数 ${D.total}問`;$("crep").innerHTML=report({st:s});
-try{const q=qrcode(0,"M");q.addData(code);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:4,margin:2})}catch(e){$("qr").textContent="QRを作れませんでした。下の英数字を見せてください。"}
+try{const q=qrcode(0,"M");q.addData("https://akatsuki-school.github.io/akatsuki-drill/jukugo.html#k="+code);q.make();$("qr").innerHTML=q.createSvgTag({cellSize:4,margin:16})}catch(e){$("qr").textContent="QRを作れませんでした。下の英数字を見せてください。"}
 $("ctext").textContent=code;show("code");scrollTo(0,0)}
 function report(r){const c=counts(r.st);const list=v=>W.filter((w,i)=>r.st[i]===v).map(li).join("")||'<li><span></span><span class="note">なし</span><span></span></li>';
 const cats=Object.keys(CATN).map(k=>{const idx=W.map((w,i)=>w.c===k?i:-1).filter(i=>i>=0),cc=counts(idx.map(i=>r.st[i])),t=idx.length,pc=v=>(v/t*100).toFixed(1);
