@@ -3443,9 +3443,9 @@ wn();
 <p class="note">英文の<b class="kmk">太字</b>が覚える形、<span class="kkin">書換</span>は入試によく出る大切なところです。声に出して、もとの文と書き換えをセットで覚えましょう。</p>
 <div class="flt" id="klflt"></div>
 <div class="flt" id="klspeed"><span class="note" style="align-self:center">読む速さ</span><button type="button" data-r="0.9" class="on">ふつう</button><button type="button" data-r="0.65">ゆっくり</button></div>
-<p class="note">🔊 を押すと、その文を英語ネイティブの声で読み上げます（音が出ないときは、マナーモードと音量を確かめてください）。</p>
-<p class="note" id="klvoice">声を読みこみ中…</p>
-<details class="note"><summary>英語の声の入れ方（日本語なまりの声になるとき）</summary>Androidの場合：設定 →「一般管理」→「言語」→「テキスト読み上げ」で、優先するエンジンを「Google 音声認識と合成」にし、その横の歯車 →「音声データをインストール」→「English (United States)」を入れます。そのあとChromeを一度閉じて開き直してください。iPhoneの場合：設定 →「アクセシビリティ」→「読み上げコンテンツ」→「声」→「英語」で声を入れます。</details>
+<p class="note">🔊 を押すと、その文をネイティブの英語（アメリカ英語の録音）で読み上げます。音が出ないときは、マナーモードと音量を確かめてください。</p>
+<p class="note hide" id="klvoice"></p>
+
 <div id="klbody"></div>
 <button class="big ghost" id="klback">最初の画面にもどる</button>
 </section>
@@ -3548,13 +3548,18 @@ const good=a=>a.find(v=>/google|samantha|natural|neural|premium|enhanced/i.test(
 vEn=good(us)||us.find(v=>!v.localService)||us[0]||good(gb)||gb[0]||en[0]||null;const el=$("klvoice");
 if(el)el.innerHTML=vEn?`声：${esc(vEn.name)}（${esc(vEn.lang)}）`:(vs.length?'<span class="err">このスマホには英語の声が入っていません。</span>下の「英語の声の入れ方」をご覧ください。':"声を読みこみ中…")};
 if(TTS){pickV();TTS.onvoiceschanged=pickV;setTimeout(pickV,800);setTimeout(pickV,2500)}
-const say=(n,btn)=>{if(!TTS){alert("このスマホでは読み上げが使えません。");return}if(!vEn)pickV();if(!vEn&&TTS.getVoices().length){alert("このスマホには英語の声が入っていません。画面の「英語の声の入れ方」をご覧ください。");return}const q=R.find(x=>x.n===n);if(!q)return;TTS.cancel();
-const u=new SpeechSynthesisUtterance(q.q.replace(/[{}]/g,"").replace(/"/g,""));u.lang=vEn?vEn.lang:"en-US";try{if(vEn)u.voice=vEn}catch(e){};u.rate=rate;
-document.querySelectorAll(".ksp.on").forEach(b=>b.classList.remove("on"));btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on");TTS.speak(u)};
+/* 録音したネイティブ音声（audio/kobun/001.mp3〜）を鳴らす。読めないときだけスマホの読み上げにかえる */
+const AU=new Audio();AU.preload="none";let curBtn=null;
+const stopAll=()=>{try{AU.pause()}catch(e){}if(TTS)TTS.cancel();if(curBtn)curBtn.classList.remove("on");curBtn=null};
+AU.onended=()=>{if(curBtn)curBtn.classList.remove("on");curBtn=null};
+const ttsSay=(n,btn)=>{if(!TTS){btn.classList.remove("on");return}if(!vEn)pickV();const q=R.find(x=>x.n===n);if(!q)return;
+const u=new SpeechSynthesisUtterance(q.q.replace(/[{}]/g,"").replace(/"/g,""));u.lang=vEn?vEn.lang:"en-US";try{if(vEn)u.voice=vEn}catch(e){};u.rate=rate;u.onend=u.onerror=()=>btn.classList.remove("on");TTS.speak(u)};
+const say=(n,btn)=>{stopAll();curBtn=btn;btn.classList.add("on");AU.src=`audio/kobun/${String(n).padStart(3,"0")}.mp3`;AU.playbackRate=rate<0.8?0.75:1;try{AU.preservesPitch=true}catch(e){}
+const p=AU.play();if(p&&p.catch)p.catch(()=>ttsSay(n,btn));AU.onerror=()=>ttsSay(n,btn)};
 $("klbody").onclick=ev=>{const b=ev.target.closest(".ksp");if(b)say(+b.dataset.n,b)};
 $("klspeed").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;rate=+b.dataset.r;[...$("klspeed").children].forEach(x=>x.classList.toggle("on",x===b))};
 $("klflt").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;lf=b.dataset.v;paintList()};
-$("klistbtn").onclick=()=>{paintList();show("klist");scrollTo(0,0)};$("klback").onclick=()=>{if(TTS)TTS.cancel();home()};
+$("klistbtn").onclick=()=>{paintList();show("klist");scrollTo(0,0)};$("klback").onclick=()=>{stopAll();home()};
 
 const counts=s=>{const c=[0,0,0,0];s.forEach(v=>c[v]++);return c};
 const FLT=[["x","間違えた問題",[2,3]],["2","いま苦手",[2]],["3","克服した",[3]],["1","正解だけ",[1]],["0","まだ",[0]]];
