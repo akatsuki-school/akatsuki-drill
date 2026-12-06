@@ -93,6 +93,7 @@ h3{font-size:15px;margin:16px 0 0}
 :root:not([data-theme=light]) .kkw,:root:not([data-theme=light]) .kkl{color:light-dark(#7b3fe4,#b893ff)}
 .kcard{padding:12px 0;border-top:1px solid var(--line)}.kn{font-size:12px;color:var(--sub)}.ke{font-size:17px;font-weight:700;line-height:1.45;margin:2px 0}.ke b{background:color-mix(in srgb,var(--sun) 28%,transparent);border-radius:3px;padding:0 2px}.kj{font-size:15px}.kp{font-size:13px;color:var(--sub)}
 .fx small+small{margin-top:2px}
+.ksp{flex:none;width:40px;height:40px;margin:0 6px 0 0;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:18px;cursor:pointer;vertical-align:middle}.ksp.on{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 25%,var(--card))}
 .kno{color:var(--sub);font-weight:700;margin-right:2px}.kh{font-size:16px;margin:18px 0 0;padding:4px 10px;border-radius:8px;background:var(--ai);color:#fff;display:inline-block}
 .kcard .ke b,.kmk{font-weight:800;color:light-dark(#c2410c,#ffb066);background:color-mix(in srgb,var(--sun) 22%,transparent);border-radius:3px;padding:0 2px}
 .kkin{font-weight:800;color:light-dark(#6b21d6,#c8a6ff);background:color-mix(in srgb,#7b3fe4 16%,transparent);border-bottom:2px solid #7b3fe4;padding:0 3px;border-radius:3px}
@@ -3441,6 +3442,8 @@ wn();
 <h2>基本文200（そのまま読む）</h2>
 <p class="note">英文の<b class="kmk">太字</b>が覚える形、<span class="kkin">書換</span>は入試によく出る大切なところです。声に出して、もとの文と書き換えをセットで覚えましょう。</p>
 <div class="flt" id="klflt"></div>
+<div class="flt" id="klspeed"><span class="note" style="align-self:center">読む速さ</span><button type="button" data-r="0.9" class="on">ふつう</button><button type="button" data-r="0.65">ゆっくり</button></div>
+<p class="note">🔊 を押すと、その文を英語で読み上げます（音が出ないときは、マナーモードと音量を確かめてください）。</p>
 <div id="klbody"></div>
 <button class="big ghost" id="klback">最初の画面にもどる</button>
 </section>
@@ -3533,10 +3536,19 @@ $("kretry").classList.toggle("hide",!wrong.length);$("kwl").innerHTML=wrong.map(
 
 /* 一覧で覚える */
 const LF=[["all","全部"],["kk","書き換えのある文"],["b1","1〜50"],["b2","51〜100"],["b3","101〜150"],["b4","151〜200"]];let lf="all";
-const card=q=>`<div class="kcard"><div class="ke"><span class="kno">${q.n}.</span> ${filled(q)}</div><div class="kj">${esc(q.ja)}</div><div class="kp">${esc(q.pt)}${q.ans.map(a=>` (答え方：${esc(a)})`).join("")}${q.kk.map(k=>` <span class="kkin">書換：${esc(k)}</span>`).join("")}</div></div>`;
+const card=q=>`<div class="kcard"><div class="ke"><button type="button" class="ksp" data-n="${q.n}" aria-label="${q.n}番を英語で読む">🔊</button><span class="kno">${q.n}.</span> ${filled(q)}</div><div class="kj">${esc(q.ja)}</div><div class="kp">${esc(q.pt)}${q.ans.map(a=>` (答え方：${esc(a)})`).join("")}${q.kk.map(k=>` <span class="kkin">書換：${esc(k)}</span>`).join("")}</div></div>`;
 const paintList=()=>{$("klflt").innerHTML=LF.map(([v,t])=>`<button type="button" data-v="${v}"${v===lf?' class="on"':""}>${t}</button>`).join("");let last="",out="";for(const q of R.filter(q=>inRange(q,lf))){if(q.c!==last){out+=`<h3 class="kh">［${esc(q.c)}］</h3>`;last=q.c}out+=card(q)}$("klbody").innerHTML=out};
+/* 英語の読み上げ（スマホの読み上げ機能を使う） */
+const TTS=window.speechSynthesis;let rate=0.9,vEn=null;
+const pickV=()=>{if(!TTS)return;const vs=TTS.getVoices();vEn=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null};
+if(TTS){pickV();TTS.onvoiceschanged=pickV}
+const say=(n,btn)=>{if(!TTS){alert("このスマホでは読み上げが使えません。");return}const q=R.find(x=>x.n===n);if(!q)return;TTS.cancel();
+const u=new SpeechSynthesisUtterance(q.q.replace(/[{}]/g,"").replace(/"/g,""));u.lang="en-US";if(vEn)u.voice=vEn;u.rate=rate;
+document.querySelectorAll(".ksp.on").forEach(b=>b.classList.remove("on"));btn.classList.add("on");u.onend=u.onerror=()=>btn.classList.remove("on");TTS.speak(u)};
+$("klbody").onclick=ev=>{const b=ev.target.closest(".ksp");if(b)say(+b.dataset.n,b)};
+$("klspeed").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;rate=+b.dataset.r;[...$("klspeed").children].forEach(x=>x.classList.toggle("on",x===b))};
 $("klflt").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;lf=b.dataset.v;paintList()};
-$("klistbtn").onclick=()=>{paintList();show("klist");scrollTo(0,0)};$("klback").onclick=()=>home();
+$("klistbtn").onclick=()=>{paintList();show("klist");scrollTo(0,0)};$("klback").onclick=()=>{if(TTS)TTS.cancel();home()};
 
 const counts=s=>{const c=[0,0,0,0];s.forEach(v=>c[v]++);return c};
 const FLT=[["x","間違えた問題",[2,3]],["2","いま苦手",[2]],["3","克服した",[3]],["1","正解だけ",[1]],["0","まだ",[0]]];
