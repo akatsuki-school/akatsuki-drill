@@ -533,7 +533,7 @@ function renderTeacher(){
 const UNITS=[
   {id:"ichiji",grade:"中2",name:"一次関数",desc:"8問の診断 → つまずいたところだけ練習。発展・難関のチャレンジ問題つき",ready:true},
   {id:"renritsu",grade:"中2",name:"連立方程式",desc:"準備中",ready:false},
-  {id:"kakuritsu",grade:"中2",name:"確率",desc:"準備中",ready:false},
+  {id:"kakuritsu",grade:"中2",name:"確率",desc:"基本5問・標準5問・応用5問。答えを選ぶと、正解と解き方が出ます",ready:true,href:"kakuritsu.html"},
 ];
 /* ===== 画面 ===== */
 const app=document.getElementById("app");
@@ -571,7 +571,7 @@ function renderMenu(){
     :[h("h1",{},"今日の復習はおわり"),h("p",{class:"muted"},nd?`次の復習は ${mdj(nd)} です。`:"")]));
   app.append(h("div",{class:"eyebrow",style:"margin-top:6px"},"単元を選ぶ"));
   for(const u of UNITS){
-    app.append(h("button",{class:"card unit"+(u.ready?"":" off"),type:"button",disabled:!u.ready,onclick:()=>{ if(!u.ready) return; S.phase="start"; render(); window.scrollTo(0,0); }},
+    app.append(h("button",{class:"card unit"+(u.ready?"":" off"),type:"button",disabled:!u.ready,onclick:()=>{ if(!u.ready) return; if(u.href){ location.href=u.href; return; } S.phase="start"; render(); window.scrollTo(0,0); }},
       h("div",{class:"row",style:"justify-content:space-between"},h("span",{class:"node"},u.grade),saved&&u.id==="ichiji"&&saved.phase!=="start"&&saved.phase!=="end"?h("span",{class:"muted"},"続きあり"):null),
       h("h2",{},u.name),h("p",{class:"muted"},u.desc)));
   }

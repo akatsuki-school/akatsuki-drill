@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>確率 15問｜暁塾 演習</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#f4f5f7; --paper:#ffffff; --ink:#14181f; --muted:#6b7280; --line:#e5e7eb; --soft:#f1f3f6;
+  --navy:#2447a6; --navy-soft:#ebf0fb; --good:#1f7a55; --good-soft:#e7f5ee; --red:#d4372c; --red-soft:#fdeceb; --amber:#b7700a; --amber-soft:#fdf3e2;
+  --dawn:#f06a1e;
+  --f-body:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light; box-sizing:border-box;
+}
+*{box-sizing:inherit}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-body);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.top-in{max-width:560px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:900;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:inherit;text-decoration:none}
+.brand i{font-style:normal;color:var(--dawn)}
+.brand span{font-weight:700;font-size:.85rem;margin-left:8px}
+.prog{font-family:var(--f-num);font-size:.76rem;color:var(--muted);white-space:nowrap}
+.bar{height:3px;background:var(--soft)} .bar i{display:block;height:100%;background:var(--dawn);width:0;transition:width .3s}
+main{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-left,0px)) 48px;display:grid;gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;gap:14px;min-width:0}
+h1{font-size:1.4rem;font-weight:900;line-height:1.35;margin:0}
+h2{font-size:1.05rem;font-weight:700;margin:0}
+p{margin:0}
+.muted{color:var(--muted);font-size:.88rem}
+.eyebrow{font-size:.74rem;font-weight:700;letter-spacing:.1em;color:var(--dawn)}
+.lv{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--navy-soft);color:var(--navy);justify-self:start}
+.lv.l2{background:var(--amber-soft);color:var(--amber)} .lv.l3{background:var(--red-soft);color:var(--red)}
+.q{font-size:1.05rem;line-height:1.9}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 16px;background:var(--dawn);color:#fff;cursor:pointer;min-height:48px}
+.btn.sub{background:var(--soft);color:var(--ink)}
+.btn.wide{width:100%}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch{font:inherit;font-size:1.15rem;font-weight:700;background:var(--paper);border:2px solid var(--line);border-radius:12px;min-height:64px;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px}
+.ch.ok{border-color:var(--good);background:var(--good-soft)} .ch.ng{border-color:var(--red);background:var(--red-soft)}
+.ch:disabled{cursor:default}
+.fb{border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.fb.ok{background:var(--good-soft);color:var(--good)} .fb.ng{background:var(--red-soft);color:var(--red)}
+.fb b{font-size:1.1rem}
+.sol{display:grid;gap:10px}
+.sol-h{font-weight:700;font-size:.9rem;color:var(--navy)}
+.sol ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
+.tip{background:var(--amber-soft);border-radius:12px;padding:10px 14px;font-size:.92rem}
+.tip b{color:var(--amber)}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;font-family:var(--f-num);margin:0 2px;font-size:.95em}
+.fr span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.fr span{padding:0 3px}
+.list{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.cell{font:inherit;font-family:var(--f-num);font-weight:600;border:1px solid var(--line);background:var(--paper);border-radius:10px;min-height:48px;cursor:pointer;color:var(--ink);display:grid;place-items:center;line-height:1.1;padding:4px 0}
+.cell small{font-size:.7rem;font-family:var(--f-body)}
+.cell.ok{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.cell.ng{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+.g{font-size:.8rem;font-weight:700;color:var(--muted);grid-column:1/-1;margin-top:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tabs button{font:inherit;font-size:.88rem;font-weight:700;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:8px 0;cursor:pointer;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+svg{max-width:100%;height:auto;display:block;margin:0 auto}
+.score{font-family:var(--f-num);font-size:2.2rem;font-weight:600}
+.teacher .item{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:8px}
+a.link{color:var(--navy)}
+</style></head>
+<body>
+<header class="top"><div class="top-in"><a class="brand" href="./"><i>暁</i>塾 演習<span>確率</span></a><div class="prog" id="prog"></div></div><div class="bar"><i id="barFill"></i></div></header>
+<main id="app"></main>
+<script>
+/* ===== 問題（約分した分数。choices の先頭が正解。画面では並びを入れかえる） ===== */
+const LV={1:"基本",2:"標準",3:"応用"};
+const P=[
+ {lv:1,q:"1つのさいころを1回投げるとき、3の倍数の目が出る確率を求めなさい。",
+  c:["1/3","1/2","1/6","2/3"],
+  s:["さいころの目は 1、2、3、4、5、6 の6通り。どの目が出ることも同じ程度に期待できます。","3の倍数は 3 と 6 の2通り。","確率は 2/6＝1/3"],
+  tip:"確率＝（あてはまる場合の数）÷（全部の場合の数）。最後は必ず約分します。"},
+ {lv:1,q:"袋の中に、赤玉が3個、白玉が2個入っている。この袋から玉を1個取り出すとき、白玉が出る確率を求めなさい。",
+  c:["2/5","3/5","1/2","2/3"],
+  s:["玉は全部で 3＋2＝5個。取り出し方は5通り。","白玉が出るのは2通り。","確率は 2/5"],
+  tip:"「赤か白か」の2通りだから 1/2、はまちがい。赤と白で個数がちがうので、出やすさが同じではありません。"},
+ {lv:1,q:"2枚の硬貨を同時に投げるとき、1枚が表で1枚が裏になる確率を求めなさい。",
+  c:["1/2","1/3","1/4","3/4"],
+  s:["2枚の硬貨をA、Bと区別します。","（A, B）＝（表, 表）（表, 裏）（裏, 表）（裏, 裏）の4通り。","1枚が表で1枚が裏は（表, 裏）（裏, 表）の2通り。","確率は 2/4＝1/2"],
+  tip:"「2枚とも表・1枚だけ表・2枚とも裏」の3通りと考えると 1/3 になってしまいます。同じ硬貨でも区別して数えます。"},
+ {lv:1,q:"1つのさいころを1回投げるとき、6の目が出ない確率を求めなさい。",
+  c:["5/6","1/6","1/2","2/3"],
+  s:["6の目が出る確率は 1/6","「6が出ない」は「6が出る」以外のすべて。","確率は 1－1/6＝5/6"],
+  tip:"（Aが起こらない確率）＝1－（Aが起こる確率）。数えるのが大変な問題で役に立ちます。"},
+ {lv:1,q:"1、2、3の数字を1つずつ書いた3枚のカードがある。この中から2枚を順に取り出して、1枚目を十の位、2枚目を一の位として2けたの整数をつくる。この整数が偶数になる確率を求めなさい。",
+  c:["1/3","2/3","1/2","1/6"],
+  s:["樹形図をかくと、できる整数は 12、13、21、23、31、32 の6通り。","偶数は一の位が2のとき。12 と 32 の2通り。","確率は 2/6＝1/3"],
+  tip:"同じカードは2回使えないので、11、22、33 はできません。樹形図で1つずつ書き出すとまちがえません。"},
+ {lv:2,q:"大小2つのさいころを同時に投げるとき、出る目の数の和が7になる確率を求めなさい。",
+  c:["1/6","1/12","7/36","5/36"],
+  s:["目の出方は全部で 6×6＝36通り。","和が7になるのは（大, 小）＝（1, 6）（2, 5）（3, 4）（4, 3）（5, 2）（6, 1）の6通り。","確率は 6/36＝1/6"],
+  fig:{t:"grid",sum:true,hl:"a+b===7"},
+  tip:"（3, 4）と（4, 3）は別の出方です。大小2つのさいころは、表をかいて数えるのがいちばん確かです。"},
+ {lv:2,q:"大小2つのさいころを同時に投げるとき、出る目の数の和が9以上になる確率を求めなさい。",
+  c:["5/18","1/4","1/6","2/9"],
+  s:["全部で36通り。","和が9：4通り、10：3通り、11：2通り、12：1通り。","合わせて 4＋3＋2＋1＝10通り。","確率は 10/36＝5/18"],
+  fig:{t:"grid",sum:true,hl:"a+b>=9"},
+  tip:"「以上」は9もふくみます。和の表をかくと、ななめに同じ数が並ぶので数えやすくなります。"},
+ {lv:2,q:"3枚の硬貨を同時に投げるとき、少なくとも1枚は表が出る確率を求めなさい。",
+  c:["7/8","3/4","1/2","1/8"],
+  s:["3枚の出方は 2×2×2＝8通り。","表が1枚も出ない（3枚とも裏）のは1通りなので、その確率は 1/8","少なくとも1枚表の確率は 1－1/8＝7/8"],
+  tip:"「少なくとも1つ」と出てきたら、「1つもない」場合を全体から引くと早く解けます。"},
+ {lv:2,q:"A、B、C、D、Eの5人の中から、くじびきで2人の当番を選ぶ。Aが当番に選ばれる確率を求めなさい。",
+  c:["2/5","1/5","1/2","1/10"],
+  s:["2人の選び方は AB、AC、AD、AE、BC、BD、BE、CD、CE、DE の10通り。","Aが入っているのは AB、AC、AD、AE の4通り。","確率は 4/10＝2/5"],
+  tip:"当番を「選ぶ」だけなので、ABとBAは同じ組です。順番に並べる問題（問5）とのちがいに気をつけます。"},
+ {lv:2,q:"袋の中に、赤玉が2個、白玉が3個入っている。この袋から同時に2個の玉を取り出すとき、2個とも白玉である確率を求めなさい。",
+  c:["3/10","9/25","3/5","2/5"],
+  s:["赤玉を赤1・赤2、白玉を白1・白2・白3と区別します。","2個の取り出し方は、5個から2個を選ぶので10通り。（赤1赤2、赤1白1、赤1白2、赤1白3、赤2白1、赤2白2、赤2白3、白1白2、白1白3、白2白3）","2個とも白は 白1白2、白1白3、白2白3 の3通り。","確率は 3/10"],
+  tip:"同じ色の玉にも番号をつけて区別すると、数えもれがなくなります。"},
+ {lv:3,q:"5本のくじがあり、そのうち2本が当たりである。AとBがこの順に1本ずつくじを引く。引いたくじはもとにもどさない。Bが当たりを引く確率を求めなさい。",
+  c:["2/5","1/2","3/10","1/10"],
+  s:["当たりを①②、はずれを③④⑤とします。","Aの引き方が5通り、そのそれぞれでBの引き方が4通りなので、全部で 5×4＝20通り。","Bが①を引くとき、Aは①以外の4通り。Bが②を引くときも4通り。合わせて8通り。","確率は 8/20＝2/5"],
+  tip:"Aが当たる確率も 2/5 です。くじは先に引いても後に引いても、当たる確率は同じです。"},
+ {lv:3,q:"大小2つのさいころを同時に投げ、大きいさいころの出た目の数を ⟦a⟧、小さいさいころの出た目の数を ⟦b⟧ とする。⟦a÷b⟧ の答えが整数になる確率を求めなさい。",
+  c:["7/18","1/3","1/2","5/18"],
+  s:["全部で36通り。a が b でわりきれる場合を、b ごとに数えます。","b＝1：a は何でもよいので6通り。b＝2：a＝2、4、6 の3通り。b＝3：a＝3、6 の2通り。","b＝4：a＝4、b＝5：a＝5、b＝6：a＝6 の1通りずつ。","合わせて 6＋3＋2＋1＋1＋1＝14通り。確率は 14/36＝7/18"],
+  fig:{t:"grid",sum:false,hl:"a%b===0"},
+  tip:"b を1つ決めてから a を数えると、もれなく数えられます。"},
+ {lv:3,q:"1、2、3、4、5の数字を1つずつ書いた5枚のカードがある。この中から2枚を順に取り出して、1枚目を十の位、2枚目を一の位として2けたの整数をつくる。この整数が3の倍数になる確率を求めなさい。",
+  c:["2/5","1/3","3/10","4/25"],
+  s:["できる整数は全部で 5×4＝20通り。","各位の数の和が3の倍数なら、その整数は3の倍数です。和が3・6・9になる2枚の組は、（1, 2）（1, 5）（2, 4）（4, 5）。","どの組も十の位と一の位を入れかえられるので 12、21、15、51、24、42、45、54 の8通り。","確率は 8/20＝2/5"],
+  tip:"12 と 21 は別の整数です。入れかえた数も忘れずに数えます。"},
+ {lv:3,q:"大小2つのさいころを同時に投げ、大きいさいころの出た目の数を ⟦a⟧、小さいさいころの出た目の数を ⟦b⟧ とする。座標平面上で、点（⟦a⟧, ⟦b⟧）が直線 ⟦y＝x＋1⟧ の上にある確率を求めなさい。",
+  c:["5/36","1/6","1/12","7/36"],
+  s:["全部で36通り。","点（a, b）が直線 y＝x＋1 の上にあるのは、b＝a＋1 のとき。","（1, 2）（2, 3）（3, 4）（4, 5）（5, 6）の5通り。a＝6 のときは b＝7 になるので、ありません。","確率は 5/36"],
+  fig:{t:"grid",sum:false,hl:"b===a+1"},
+  tip:"x 座標が a、y 座標が b です。式に a、b を入れて、成り立つ組を探します。"},
+ {lv:3,q:"正方形ABCDがあり、点Pははじめ頂点Aにある。大小2つのさいころを同時に投げ、出た目の数の和だけ、点Pが頂点を A→B→C→D→A→… の順に1つずつ動く。点Pが頂点Cで止まる確率を求めなさい。",
+  c:["1/4","1/6","2/9","5/36"],
+  qfig:"square",
+  s:["4つ進むと1周してAにもどります。Cで止まるのは、2、6、10だけ進むとき。","和が2：1通り、和が6：5通り、和が10：3通り。合わせて9通り。","確率は 9/36＝1/4"],
+  fig:{t:"grid",sum:true,hl:"(a+b)%4===2"},
+  tip:"和は2〜12。4で割った余りが2になる和を探すと、もれがありません。"}
+];
+P.forEach((p,i)=>{p.id=i+1;});
+
+/* ===== 記録（この端末だけ） ===== */
+const KEY="akatsuki-kakuritsu-v1";
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY))||{r:{}}; }catch(e){ return {r:{}}; } }
+function save(d){ try{ localStorage.setItem(KEY,JSON.stringify(d)); }catch(e){} }
+let D=load();
+
+/* ===== 表示の部品 ===== */
+function h(tag,attrs={},...kids){ const el=document.createElement(tag); for(const[k,v]of Object.entries(attrs)){ if(k==="class") el.className=v; else if(k.startsWith("on")) el.addEventListener(k.slice(2),v); else if(v!==false&&v!=null) el.setAttribute(k,v);} for(const c of kids.flat()) if(c!=null) el.append(c); return el; }
+/* 分数 a/b を縦の分数に、⟦…⟧ を数式の文字に */
+function rich(text){ const out=h("span"); String(text).split(/(\d+\/\d+|⟦[^⟧]*⟧)/).forEach(part=>{
+  let m=part.match(/^(\d+)\/(\d+)$/);
+  if(m) out.append(h("span",{class:"fr","aria-label":`${m[2]}分の${m[1]}`},h("span",{},m[1]),h("span",{},m[2])));
+  else if(part.startsWith("⟦")) out.append(h("span",{style:"font-style:italic;font-family:serif"},part.slice(1,-1)));
+  else out.append(part); }); return out; }
+function setProg(t,r){ document.getElementById("prog").textContent=t||""; document.getElementById("barFill").style.width=Math.round((r||0)*100)+"%"; }
+function lvTag(p){ return h("span",{class:"lv l"+p.lv},`問${p.id}｜${LV[p.lv]}`); }
+const NS="http://www.w3.org/2000/svg";
+function S(tag,a={},txt){ const e=document.createElementNS(NS,tag); for(const[k,v]of Object.entries(a)) e.setAttribute(k,v); if(txt!=null) e.textContent=txt; return e; }
+function gridSVG(f){ const fn=new Function("a","b","return "+f.hl); const c=40,o=44,W=o+c*6+4;
+  const s=S("svg",{viewBox:`0 0 ${W} ${W}`,width:W,role:"img","aria-label":"大小2つのさいころの表"});
+  s.append(S("text",{x:22,y:16,"font-size":11,"text-anchor":"middle",fill:"#6b7280"},"大＼小"));
+  for(let i=1;i<=6;i++){ s.append(S("text",{x:o+c*(i-1)+c/2,y:32,"font-size":15,"font-weight":700,"text-anchor":"middle",fill:"#2447a6"},i)); s.append(S("text",{x:22,y:o+c*(i-1)+c/2+5,"font-size":15,"font-weight":700,"text-anchor":"middle",fill:"#2447a6"},i)); }
+  let n=0;
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){ const x=o+c*(b-1),y=o+c*(a-1),on=fn(a,b); if(on)n++;
+    s.append(S("rect",{x:x+1,y:y+1,width:c-2,height:c-2,rx:6,fill:on?"#fde2cf":"#f4f5f7",stroke:on?"#f06a1e":"none","stroke-width":2}));
+    s.append(S("text",{x:x+c/2,y:y+c/2+5,"font-size":14,"text-anchor":"middle",fill:on?"#b4470d":"#9ca3af","font-weight":on?700:400},f.sum?a+b:(on?"○":""))); }
+  return h("div",{},s,h("p",{class:"muted",style:"text-align:center"},`表の色のついたところ：${n}通り（全部で36通り）`)); }
+function squareSVG(){ const s=S("svg",{viewBox:"0 0 220 200",width:220,role:"img","aria-label":"正方形ABCD。Aは左下、Bは右下、Cは右上、Dは左上"});
+  s.append(S("rect",{x:50,y:30,width:120,height:120,fill:"none",stroke:"#14181f","stroke-width":2}));
+  [["A",36,168],["B",176,168],["C",176,24],["D",36,24]].forEach(([t,x,y])=>s.append(S("text",{x,y,"font-size":17,"font-weight":700},t)));
+  s.append(S("circle",{cx:50,cy:150,r:7,fill:"#f06a1e"})); s.append(S("text",{x:62,y:142,"font-size":13,fill:"#f06a1e","font-weight":700},"P"));
+  s.append(S("path",{d:"M75 172 L145 172",stroke:"#2447a6","stroke-width":2,"marker-end":"url(#ar)"}));
+  const df=S("defs"); const mk=S("marker",{id:"ar",viewBox:"0 0 10 10",refX:8,refY:5,markerWidth:6,markerHeight:6,orient:"auto"}); mk.append(S("path",{d:"M0 0L10 5L0 10z",fill:"#2447a6"})); df.append(mk); s.prepend(df);
+  s.append(S("text",{x:110,y:192,"font-size":11,"text-anchor":"middle",fill:"#2447a6"},"A→B→C→D の順に動く"));
+  return s; }
+function solution(p){ return h("div",{class:"sol"},
+  h("div",{class:"sol-h"},"解き方"),
+  h("ol",{},p.s.map(t=>h("li",{},rich(t)))),
+  p.fig?gridSVG(p.fig):null,
+  h("div",{class:"tip"},h("b",{},"ここでまちがえやすい　"),rich(p.tip))); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+/* ===== 画面のうごき ===== */
+const app=document.getElementById("app");
+let st={phase:"menu",tab:0,queue:[],pos:0,picked:null,order:null,got:0};
+function go(ph){ st.phase=ph; render(); window.scrollTo(0,0); }
+function start(ids){ st.queue=ids; st.pos=0; st.picked=null; st.order=null; st.got=0; go("q"); }
+
+function renderMenu(){
+  setProg("",0);
+  const done=P.filter(p=>D.r[p.id]).length, okN=P.filter(p=>D.r[p.id]&&D.r[p.id].ok).length;
+  const wrong=P.filter(p=>D.r[p.id]&&!D.r[p.id].ok).map(p=>p.id);
+  app.append(h("section",{class:"card"},
+    h("div",{class:"eyebrow"},"中2　確率"),
+    h("h1",{},"確率　基本から応用まで15問"),
+    h("p",{class:"muted"},"基本5問・標準5問・応用5問。4つの中から答えを選ぶと、正解と解き方が出ます。わからないときは「解き方を見る」を押してください。"),
+    done?h("p",{},`これまで：${done}問とき、${okN}問正解`):null));
+  const tabs=h("div",{class:"tabs"}); ["全部","基本","標準","応用"].forEach((t,i)=>tabs.append(h("button",{type:"button",class:st.tab===i?"on":"",onclick:()=>{ st.tab=i; render(); }},t)));
+  const ids=P.filter(p=>!st.tab||p.lv===st.tab).map(p=>p.id);
+  app.append(h("section",{class:"card"},tabs,
+    h("button",{class:"btn wide",type:"button",onclick:()=>start(ids)},st.tab?`${["","基本","標準","応用"][st.tab]}の5問をはじめる`:"15問をはじめる"),
+    wrong.length?h("button",{class:"btn sub wide",type:"button",onclick:()=>start(wrong)},`まちがえた問題だけ（${wrong.length}問）`):null));
+  const list=h("div",{class:"list"});
+  [1,2,3].forEach(lv=>{ list.append(h("div",{class:"g"},LV[lv]));
+    P.filter(p=>p.lv===lv).forEach(p=>{ const r=D.r[p.id];
+      list.append(h("button",{type:"button",class:"cell"+(r?(r.ok?" ok":" ng"):""),onclick:()=>start([p.id]),"aria-label":`問${p.id}`},h("span",{},`問${p.id}`),h("small",{},r?(r.ok?"○":"×"):"　"))); }); });
+  app.append(h("section",{class:"card"},h("h2",{},"1問ずつ選ぶ"),list,h("p",{class:"muted"},"○×は、さいごに解いたときの結果です（このスマホに残ります）。")));
+  app.append(h("div",{class:"row"},
+    h("a",{class:"link",href:"./"},"← 演習の一覧へ"),
+    done?h("button",{class:"btn sub",type:"button",style:"margin-left:auto",onclick:()=>{ if(confirm("○×の記録を消しますか？")){ D={r:{}}; save(D); render(); } }},"記録を消す"):null));
+}
+
+function renderQ(){
+  const p=P[st.queue[st.pos]-1], n=st.queue.length;
+  setProg(`${st.pos+1}/${n}`,(st.pos+(st.picked?1:0))/n);
+  if(!st.order) st.order=shuffle(p.c);
+  const answered=st.picked!=null, ok=st.picked===p.c[0];
+  const card=h("section",{class:"card"},lvTag(p),h("div",{class:"q"},rich(p.q)),p.qfig==="square"?squareSVG():null);
+  const ch=h("div",{class:"choices"});
+  st.order.forEach(c=>ch.append(h("button",{type:"button",class:"ch"+(answered&&c===p.c[0]?" ok":"")+(answered&&c===st.picked&&!ok?" ng":""),disabled:answered,onclick:()=>pick(p,c)},rich(c))));
+  card.append(ch);
+  if(!answered) card.append(h("button",{class:"btn sub wide",type:"button",onclick:()=>pick(p,"?")},"わからない（解き方を見る）"));
+  else{
+    card.append(h("div",{class:"fb "+(ok?"ok":"ng")},h("b",{},ok?"正解！":(st.picked==="?"?"解き方を見て、もう一度考えよう":"ざんねん")),h("span",{},"答え　",rich(p.c[0]))));
+    card.append(solution(p));
+    card.append(h("button",{class:"btn wide",type:"button",onclick:next},st.pos+1<n?"次の問題へ":"結果を見る"));
+  }
+  app.append(card);
+  app.append(h("button",{class:"btn sub",type:"button",style:"justify-self:start",onclick:()=>go("menu")},"← 一覧へもどる"));
+}
+function pick(p,c){ st.picked=c; const ok=c===p.c[0]; if(ok) st.got++; D.r[p.id]={ok,at:Date.now()}; save(D); render(); }
+function next(){ st.pos++; st.picked=null; st.order=null; if(st.pos>=st.queue.length) go("end"); else { render(); window.scrollTo(0,0); } }
+
+function renderEnd(){
+  setProg("",1);
+  const n=st.queue.length, wrong=st.queue.filter(id=>!D.r[id].ok);
+  app.append(h("section",{class:"card",style:"text-align:center"},
+    h("div",{class:"eyebrow"},"おつかれさま"),
+    h("div",{class:"score"},`${st.got} / ${n}`),
+    h("p",{},st.got===n?"全問正解です。次は1つ上のレベルへ。":"まちがえた問題は、解き方を読んでからもう一度解いてみましょう。"),
+    wrong.length?h("button",{class:"btn wide",type:"button",onclick:()=>start(wrong)},`まちがえた${wrong.length}問をもう一度`):null,
+    h("button",{class:"btn sub wide",type:"button",onclick:()=>go("menu")},"一覧へ")));
+}
+
+/* 先生用（…/kakuritsu.html#sensei）：15問と答え・解き方を1ページで */
+function renderTeacher(){
+  setProg("",0);
+  const card=h("section",{class:"card teacher"},h("div",{class:"eyebrow"},"先生用"),h("h1",{},"確率15問　答えと解き方"));
+  P.forEach(p=>card.append(h("div",{class:"item"},lvTag(p),h("div",{class:"q"},rich(p.q)),p.qfig==="square"?squareSVG():null,h("div",{class:"fb ok"},h("span",{},"答え　",rich(p.c[0]))),solution(p))));
+  app.append(card);
+}
+
+function render(){ app.replaceChildren(); if(location.hash==="#sensei") return renderTeacher(); if(st.phase==="q") return renderQ(); if(st.phase==="end") return renderEnd(); renderMenu(); }
+addEventListener("hashchange",render);
+render();
+</script>
+</body></html>
